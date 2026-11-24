@@ -225,6 +225,33 @@ function App() {
                   }}>
                     {result.explanation}
                   </p>
+
+                  {result.evidenceText && (
+                    <div style={{
+                      marginTop: 10,
+                      padding: 10,
+                      background: '#f4f5f7',
+                      borderLeft: `3px solid ${
+                        result.status === 'CONFLICT'
+                          ? '#c53030'
+                          : '#16803c'
+                      }`,
+                      borderRadius: 4,
+                    }}>
+                      <strong style={{ fontSize: 12 }}>
+                        {result.status === 'CONFLICT'
+                          ? 'Conflict evidence'
+                          : 'Supporting evidence'}
+                      </strong>
+                      <p style={{
+                        margin: '6px 0 0',
+                        fontSize: 13,
+                        whiteSpace: 'pre-wrap',
+                      }}>
+                        {result.evidenceText}
+                      </p>
+                    </div>
+                  )}
                 </div>
               );
             })

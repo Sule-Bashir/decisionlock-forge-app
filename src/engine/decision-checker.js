@@ -10,6 +10,22 @@ function escapeRegex(value) {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
+function extractEvidence(issueText, target) {
+  const sentences = String(issueText)
+    .split(/(?<=[.!?])\s+|\n+/)
+    .map(sentence => sentence.trim())
+    .filter(Boolean);
+
+  const targetRegex = new RegExp(
+    `\\b${escapeRegex(target)}\\b`,
+    'i'
+  );
+
+  return sentences.find(sentence =>
+    targetRegex.test(normalize(sentence))
+  ) || '';
+}
+
 function extractTarget(requirement) {
   const match = requirement.trim().match(
     /^(?:the system )?must\s+(not\s+)?(use|support|include|provide|have|be)\s+(.+)$/i
@@ -36,6 +52,7 @@ function checkRequirement(requirement, issueText, decision) {
   if (!parsed || !parsed.target) {
     return {
       ...base,
+      evidenceText: '',
       status: 'UNVERIFIED',
       explanation: 'This requirement needs a more specific rule before it can be checked automatically.',
     };
@@ -45,10 +62,14 @@ function checkRequirement(requirement, issueText, decision) {
 
   const targetRegex = new RegExp(`\\b${target}\\b`, 'i');
   const targetPresent = targetRegex.test(normalizedIssue);
+  const evidenceText = targetPresent
+    ? extractEvidence(issueText, parsed.target)
+    : '';
 
   if (!targetPresent) {
     return {
       ...base,
+      evidenceText: '',
       status: 'UNVERIFIED',
       explanation: `The issue does not provide explicit evidence about "${parsed.target}".`,
     };
@@ -89,6 +110,7 @@ function checkRequirement(requirement, issueText, decision) {
 
   return {
     ...base,
+    evidenceText,
     status,
     explanation,
   };

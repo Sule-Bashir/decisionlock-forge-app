@@ -75,10 +75,28 @@ resolver.define('analyzeIssue', async (req) => {
   const issue = await response.json();
   const fields = issue.fields || {};
 
+  function extractAdfText(node) {
+    if (!node) return '';
+
+    if (typeof node === 'string') return node;
+
+    if (Array.isArray(node)) {
+      return node.map(extractAdfText).filter(Boolean).join(' ');
+    }
+
+    if (typeof node === 'object') {
+      if (node.type === 'text') return node.text || '';
+
+      return extractAdfText(node.content || []);
+    }
+
+    return '';
+  }
+
   const description =
     typeof fields.description === 'string'
       ? fields.description
-      : JSON.stringify(fields.description || '');
+      : extractAdfText(fields.description).replace(/\s+/g, ' ').trim();
 
   const hasAcceptanceCriteria =
     /acceptance criteria|given .+ when .+ then/i.test(description);
