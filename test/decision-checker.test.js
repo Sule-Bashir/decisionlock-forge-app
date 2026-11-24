@@ -1,0 +1,102 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
+
+const source = fs.readFileSync(
+  'src/engine/decision-checker.js',
+  'utf8'
+);
+
+const compatibleSource = source.replace(
+  'export function analyzeApprovedDecisions',
+  'function analyzeApprovedDecisions'
+) + '\nmodule.exports = { analyzeApprovedDecisions };';
+
+const sandbox = { module: { exports: {} } };
+vm.runInNewContext(compatibleSource, sandbox);
+
+const { analyzeApprovedDecisions } = sandbox.module.exports;
+
+const approvedDecision = {
+  id: 'decision-1',
+  title: 'Database requirements',
+  status: 'APPROVED',
+  requirements: [
+    'Must support database transactions',
+  ],
+};
+
+test('explicit contradiction returns CONFLICT', () => {
+  const result = analyzeApprovedDecisions(
+    [approvedDecision],
+    'The service does not support database transactions.'
+  );
+
+  assert.equal(result.conflictCount, 1);
+  assert.equal(result.hasConflict, true);
+  assert.equal(result.results[0].status, 'CONFLICT');
+});
+
+test('positive matching evidence returns SATISFIED', () => {
+  const result = analyzeApprovedDecisions(
+    [approvedDecision],
+    'The service supports database transactions.'
+  );
+
+  assert.equal(result.satisfiedCount, 1);
+  assert.equal(result.results[0].status, 'SATISFIED');
+});
+
+test('missing evidence returns UNVERIFIED', () => {
+  const result = analyzeApprovedDecisions(
+    [approvedDecision],
+    'The service provides a web interface.'
+  );
+
+  assert.equal(result.unverifiedCount, 1);
+  assert.equal(result.results[0].status, 'UNVERIFIED');
+});
+
+test('retired decisions are ignored', () => {
+  const retired = {
+    ...approvedDecision,
+    status: 'RETIRED',
+  };
+
+  const result = analyzeApprovedDecisions(
+    [retired],
+    'The service does not support database transactions.'
+  );
+
+  assert.equal(result.checkedDecisionCount, 0);
+  assert.equal(result.totalRequirements, 0);
+  assert.equal(result.hasConflict, false);
+});
+
+test('unparseable requirements return UNVERIFIED', () => {
+  const decision = {
+    ...approvedDecision,
+    requirements: ['Database performance should be reliable'],
+  };
+
+  const result = analyzeApprovedDecisions(
+    [decision],
+    'The database is reliable.'
+  );
+
+  assert.equal(result.unverifiedCount, 1);
+  assert.equal(result.results[0].status, 'UNVERIFIED');
+});
+
+test('conflict result includes supporting evidence', () => {
+  const result = analyzeApprovedDecisions(
+    [approvedDecision],
+    'The service does not support database transactions.'
+  );
+
+  assert.equal(
+    result.results[0].evidenceText,
+    'The service does not support database transactions.'
+  );
+});

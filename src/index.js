@@ -104,6 +104,7 @@ resolver.define('analyzeIssue', async (req) => {
   const hasSupportingEvidence =
     Boolean(description.trim()) && description.trim().length >= 80;
 
+
   const labels = fields.labels || [];
 
   const issueText = [
@@ -119,11 +120,14 @@ resolver.define('analyzeIssue', async (req) => {
     issueText
   );
 
+  const hasUnverifiedRequirements =
+    decisionAnalysis.unverified.length > 0;
+
   const risk = evaluateRisk({
     decisionConflict: decisionAnalysis.hasConflict,
     requirementViolation: false,
     missingAcceptanceCriteria: !hasAcceptanceCriteria,
-    insufficientEvidence: !hasSupportingEvidence,
+    insufficientEvidence: hasUnverifiedRequirements,
   });
 
   return {

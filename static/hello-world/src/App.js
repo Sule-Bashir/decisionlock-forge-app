@@ -143,7 +143,7 @@ function App() {
       </p>
 
       <p>
-        Supporting description:
+        Description completeness:
         {' '}
         {data.evidence.supportingDescriptionFound ? 'Found' : 'Insufficient'}
       </p>
