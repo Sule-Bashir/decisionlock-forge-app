@@ -121,7 +121,7 @@ resolver.define('analyzeIssue', async (req) => {
   );
 
   const hasUnverifiedRequirements =
-    decisionAnalysis.unverified.length > 0;
+    decisionAnalysis.unverifiedCount > 0;
 
   const risk = evaluateRisk({
     decisionConflict: decisionAnalysis.hasConflict,
