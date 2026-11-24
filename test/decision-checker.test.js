@@ -100,3 +100,33 @@ test('conflict result includes supporting evidence', () => {
     'The service does not support database transactions.'
   );
 });
+
+test('display requirement with matching evidence returns SATISFIED', () => {
+  const decision = {
+    ...approvedDecision,
+    requirements: ['Must display product names'],
+  };
+
+  const result = analyzeApprovedDecisions(
+    [decision],
+    'The search results display product names.'
+  );
+
+  assert.equal(result.satisfiedCount, 1);
+  assert.equal(result.results[0].status, 'SATISFIED');
+});
+
+test('explicit failure to display required content returns CONFLICT', () => {
+  const decision = {
+    ...approvedDecision,
+    requirements: ['Must display product names'],
+  };
+
+  const result = analyzeApprovedDecisions(
+    [decision],
+    'The search results do not display product names.'
+  );
+
+  assert.equal(result.conflictCount, 1);
+  assert.equal(result.results[0].status, 'CONFLICT');
+});

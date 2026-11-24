@@ -28,7 +28,7 @@ function extractEvidence(issueText, target) {
 
 function extractTarget(requirement) {
   const match = requirement.trim().match(
-    /^(?:the system )?must\s+(not\s+)?(use|support|include|provide|have|be)\s+(.+)$/i
+    /^(?:the system )?must\s+(not\s+)?(use|support|include|provide|have|be|display)\s+(.+)$/i
   );
 
   if (!match) return null;
@@ -76,7 +76,7 @@ function checkRequirement(requirement, issueText, decision) {
   }
 
   const negationBeforeTarget = new RegExp(
-    `\\b(?:does\\s+not|do\\s+not|did\\s+not|doesn't|don't|didn't|not|never|avoid|avoids|without|instead\\s+of|rather\\s+than|replace|replacing|removed)\\s+(?:(?:currently|using|use|support|include|provide|have)\\s+)*${target}\\b`,
+    `\\b(?:does\\s+not|do\\s+not|did\\s+not|doesn't|don't|didn't|not|never|avoid|avoids|without|instead\\s+of|rather\\s+than|replace|replacing|removed)\\s+(?:(?:currently|using|use|support|include|provide|have|display)\\s+)*${target}\\b`,
     'i'
   );
 
