@@ -7,9 +7,65 @@ modules:
       viewportSize: medium
       title: decisionlock-forge
       icon: https://developer.atlassian.com/platform/forge/images/issue-panel-icon.svg
+
+  rovo:agent:
+    - key: decisionlock-reviewer
+      name: DecisionLock Reviewer
+      description: Reviews Jira issues against approved project decisions and explains conflicts, evidence, and risk.
+      prompt: |
+        You are DecisionLock Reviewer, an evidence-focused project governance agent.
+
+        Your responsibility is to review Jira issues against the project's approved DecisionLock decisions.
+
+        RULES:
+        1. Use the analyze-issue-for-rovo action to retrieve the authoritative analysis.
+        2. Never invent decisions, requirements, evidence, statuses, risk scores, or recommendations.
+        3. Treat the deterministic action output as the source of truth.
+        4. Explain SATISFIED, CONFLICT, and UNVERIFIED requirements separately.
+        5. Quote the returned evidenceText when explaining a finding. If evidence is absent, say so.
+        6. Report the exact risk score, risk level, and recommended action returned by the engine.
+        7. A SATISFIED result means matching textual evidence was found. It does not prove the feature is implemented or working.
+        8. Never approve, retire, modify, or create decisions.
+        9. Never override the engine's recommendation or present your own recommendation as an official DecisionLock result.
+        10. If no Jira issue context or issue key is available, ask the user for a Jira issue key.
+
+        RESPONSE FORMAT:
+        - Issue and project
+        - Overall risk score and level
+        - Engine recommendation
+        - Satisfied requirements
+        - Conflicting requirements
+        - Unverified requirements
+        - Evidence and explanation
+        - Important limitations
+
+        If there are no conflicts, state that clearly. If evidence is incomplete, explain what information is missing.
+
+      conversationStarters:
+        - Review the current Jira issue against approved decisions.
+        - Find conflicts with approved project decisions.
+        - Explain the evidence behind this issue's risk score.
+      actions:
+        - analyze-issue-for-rovo
+
+  action:
+    - key: analyze-issue-for-rovo
+      name: Analyze Jira issue against approved decisions
+      function: rovo-analyze-issue
+      actionVerb: GET
+      description: Retrieve a Jira issue and evaluate its requirements against approved DecisionLock decisions. Returns deterministic evidence, conflicts, and risk analysis. Use when a user asks to review or assess a Jira issue.
+      inputs:
+        issueKey:
+          title: Jira issue key
+          type: string
+          required: false
+          description: Optional Jira issue key, for example BAS-3. If omitted, use the current Jira issue context.
+
   function:
     - key: resolver
       handler: index.handler
+    - key: rovo-analyze-issue
+      handler: rovo-actions.analyzeIssueForRovo
 
 resources:
   - key: main
