@@ -182,3 +182,57 @@ test('subject-first display requirement without evidence returns UNVERIFIED', ()
   assert.equal(result.unverifiedCount, 1);
   assert.equal(result.results[0].status, 'UNVERIFIED');
 });
+
+test('singular product name and price evidence satisfies plural requirements', () => {
+  const decision = {
+    ...approvedDecision,
+    requirements: [
+      'Product search results must display product names.',
+      'Product search results must display prices.',
+    ],
+  };
+
+  const result = analyzeApprovedDecisions(
+    [decision],
+    'Each product search result displays the product name.\n' +
+    'Each product search result displays the product price.'
+  );
+
+  assert.equal(result.satisfiedCount, 2);
+  assert.equal(result.unverifiedCount, 0);
+  assert.equal(result.conflictCount, 0);
+});
+
+test('singular contradictory evidence returns CONFLICT for plural requirements', () => {
+  const decision = {
+    ...approvedDecision,
+    requirements: [
+      'Product search results must display product names.',
+      'Product search results must display prices.',
+    ],
+  };
+
+  const result = analyzeApprovedDecisions(
+    [decision],
+    'The search results do not display the product name.\n' +
+    'The search results do not display the product price.'
+  );
+
+  assert.equal(result.conflictCount, 2);
+  assert.equal(result.satisfiedCount, 0);
+});
+
+test('singular matching evidence is included in evidenceText', () => {
+  const decision = {
+    ...approvedDecision,
+    requirements: ['Product search results must display product names.'],
+  };
+
+  const result = analyzeApprovedDecisions(
+    [decision],
+    'Each product search result displays the product name.'
+  );
+
+  assert.equal(result.results[0].evidenceText,
+    'Each product search result displays the product name.');
+});

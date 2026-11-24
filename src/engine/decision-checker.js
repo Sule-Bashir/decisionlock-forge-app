@@ -10,6 +10,21 @@ function escapeRegex(value) {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
+function buildTargetPattern(target) {
+  return target.split(/\s+/).map(word => {
+    if (word.endsWith('ies')) {
+      return escapeRegex(word.slice(0, -3)) + '(?:y|ies)';
+    }
+    if (/(ss|us|is)$/.test(word)) {
+      return escapeRegex(word);
+    }
+    if (word.endsWith('s')) {
+      return escapeRegex(word.slice(0, -1)) + 's?';
+    }
+    return escapeRegex(word) + 's?';
+  }).join('\\s+');
+}
+
 function extractEvidence(issueText, target) {
   const sentences = String(issueText)
     .split(/(?<=[.!?])\s+|\n+/)
@@ -17,7 +32,7 @@ function extractEvidence(issueText, target) {
     .filter(Boolean);
 
   const targetRegex = new RegExp(
-    `\\b${escapeRegex(target)}\\b`,
+    `\\b${buildTargetPattern(target)}\\b`,
     'i'
   );
 
@@ -58,7 +73,7 @@ function checkRequirement(requirement, issueText, decision) {
     };
   }
 
-  const target = escapeRegex(parsed.target);
+  const target = buildTargetPattern(parsed.target);
 
   const targetRegex = new RegExp(`\\b${target}\\b`, 'i');
   const targetPresent = targetRegex.test(normalizedIssue);
@@ -76,7 +91,7 @@ function checkRequirement(requirement, issueText, decision) {
   }
 
   const negationBeforeTarget = new RegExp(
-    `\\b(?:does\\s+not|do\\s+not|did\\s+not|doesn't|don't|didn't|not|never|avoid|avoids|without|instead\\s+of|rather\\s+than|replace|replacing|removed)\\s+(?:(?:currently|using|use|support|include|provide|have|display)\\s+)*${target}\\b`,
+    `\\b(?:does\\s+not|do\\s+not|did\\s+not|doesn't|don't|didn't|not|never|avoid|avoids|without|instead\\s+of|rather\\s+than|replace|replacing|removed)\\s+(?:(?:currently|using|use|support|include|provide|have|display)\\s+)*(?:(?:the|a|an)\\s+)*(?:[a-z0-9-]+\\s+){0,2}${target}\\b`,
     'i'
   );
 
