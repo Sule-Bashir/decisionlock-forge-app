@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { events, invoke } from '@forge/bridge';
 import DecisionRegistry from './DecisionRegistry';
+import ProjectAnalysis from './ProjectAnalysis';
 
 function App() {
   const [data, setData] = useState(null);
@@ -48,22 +49,6 @@ function App() {
     CRITICAL: '#c53030',
   };
 
-  if (loading && !data) {
-    return <div style={{ padding: 24 }}>Analyzing Jira issue...</div>;
-  }
-
-  if (error) {
-    return (
-      <div style={{ padding: 24 }}>
-        <h3>Analysis unavailable</h3>
-        <p>{error}</p>
-        <button onClick={analyzeIssue}>Retry analysis</button>
-      </div>
-    );
-  }
-
-  if (!data) return null;
-
   return (
     <div style={{
       padding: 24,
@@ -76,7 +61,23 @@ function App() {
         Jira decision and change-control analysis
       </p>
 
-      <div style={{
+            {loading && !data && (
+        <p style={{ color: '#626f86' }}>Analyzing Jira issue...</p>
+      )}
+
+      {error && (
+        <div style={{ marginTop: 16 }}>
+          <h3>Issue analysis unavailable</h3>
+          <p>{error}</p>
+          <button onClick={analyzeIssue} disabled={loading}>
+            Retry issue analysis
+          </button>
+        </div>
+      )}
+
+      {data && (
+        <>
+<div style={{
         background: '#f4f5f7',
         borderRadius: 8,
         padding: 16,
@@ -261,7 +262,7 @@ function App() {
         <p>Decision analysis data is not available. Refresh the analysis.</p>
       )}
 
-      <DecisionRegistry />
+
 
       <h3>Issue labels</h3>
       <p>{data.labels.length ? data.labels.join(', ') : 'No labels'}</p>
@@ -269,6 +270,12 @@ function App() {
       <button onClick={analyzeIssue} disabled={loading}>
         {loading ? 'Analyzing...' : 'Refresh analysis'}
       </button>
+        </>
+      )}
+
+      <DecisionRegistry />
+      <ProjectAnalysis />
+
 
 
     </div>
