@@ -130,3 +130,55 @@ test('explicit failure to display required content returns CONFLICT', () => {
   assert.equal(result.conflictCount, 1);
   assert.equal(result.results[0].status, 'CONFLICT');
 });
+
+test('subject-first display requirements with matching evidence return SATISFIED', () => {
+  const decision = {
+    ...approvedDecision,
+    requirements: [
+      'Product search results must display product names.',
+      'Product search results must display prices.',
+    ],
+  };
+
+  const result = analyzeApprovedDecisions(
+    [decision],
+    'The search results display product names and prices.'
+  );
+
+  assert.equal(result.satisfiedCount, 2);
+  assert.equal(result.unverifiedCount, 0);
+});
+
+test('subject-first display requirement with explicit contradiction returns CONFLICT', () => {
+  const decision = {
+    ...approvedDecision,
+    requirements: [
+      'Product search results must display product names.',
+    ],
+  };
+
+  const result = analyzeApprovedDecisions(
+    [decision],
+    'The search results do not display product names.'
+  );
+
+  assert.equal(result.conflictCount, 1);
+  assert.equal(result.results[0].status, 'CONFLICT');
+});
+
+test('subject-first display requirement without evidence returns UNVERIFIED', () => {
+  const decision = {
+    ...approvedDecision,
+    requirements: [
+      'Product search results must display product names.',
+    ],
+  };
+
+  const result = analyzeApprovedDecisions(
+    [decision],
+    'Users can browse products after searching.'
+  );
+
+  assert.equal(result.unverifiedCount, 1);
+  assert.equal(result.results[0].status, 'UNVERIFIED');
+});

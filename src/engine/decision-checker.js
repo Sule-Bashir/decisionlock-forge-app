@@ -28,7 +28,7 @@ function extractEvidence(issueText, target) {
 
 function extractTarget(requirement) {
   const match = requirement.trim().match(
-    /^(?:the system )?must\s+(not\s+)?(use|support|include|provide|have|be|display)\s+(.+)$/i
+    /^(?:.+?\s+)?must\s+(not\s+)?(use|support|include|provide|have|be|display)\s+(.+)$/i
   );
 
   if (!match) return null;
