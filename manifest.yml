@@ -8,6 +8,12 @@ modules:
       title: decisionlock-forge
       icon: https://developer.atlassian.com/platform/forge/images/issue-panel-icon.svg
 
+  rovo:mcp:
+    - key: decisionlock-mcp
+      name: DecisionLock MCP
+      tools:
+        - analyze-issue-for-rovo
+
   rovo:agent:
     - key: decisionlock-reviewer
       name: DecisionLock Reviewer
@@ -78,6 +84,13 @@ permissions:
     - storage:app
 
 app:
+  rovo:
+    tag: dlock
+    description: Project decision governance, Jira issue conflicts and risk analysis.
+    keywords:
+      - jira-decisions
+      - risk-analysis
+      - issue-conflicts
   runtime:
     name: nodejs24.x
     memoryMB: 256
