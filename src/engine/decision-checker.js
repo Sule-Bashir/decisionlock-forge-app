@@ -25,7 +25,7 @@ function buildTargetPattern(target) {
   }).join('\\s+');
 }
 
-function extractEvidence(issueText, target) {
+function extractEvidence(issueText, target, status) {
   const sentences = String(issueText)
     .split(/(?<=[.!?])\s+|\n+/)
     .map(sentence => sentence.trim())
@@ -36,9 +36,20 @@ function extractEvidence(issueText, target) {
     'i'
   );
 
-  return sentences.find(sentence =>
+  const matchingSentences = sentences.filter(sentence =>
     targetRegex.test(normalize(sentence))
-  ) || '';
+  );
+
+  if (status === 'CONFLICT') {
+    const negationRegex = /\b(?:does\s+not|do\s+not|did\s+not|doesn't|don't|didn't|not|never|avoid|avoids|without|instead\s+of|rather\s+than|replace|replacing|removed)\b/i;
+    return matchingSentences.find(sentence =>
+      negationRegex.test(normalize(sentence))
+    ) || matchingSentences[0] || '';
+  }
+
+  return matchingSentences.find(sentence =>
+    !/\b(?:does\s+not|do\s+not|did\s+not|doesn't|don't|didn't|not|never|avoid|avoids|without|instead\s+of|rather\s+than|replace|replacing|removed)\b/i.test(normalize(sentence))
+  ) || matchingSentences[0] || '';
 }
 
 function extractTarget(requirement) {
@@ -77,10 +88,6 @@ function checkRequirement(requirement, issueText, decision) {
 
   const targetRegex = new RegExp(`\\b${target}\\b`, 'i');
   const targetPresent = targetRegex.test(normalizedIssue);
-  const evidenceText = targetPresent
-    ? extractEvidence(issueText, parsed.target)
-    : '';
-
   if (!targetPresent) {
     return {
       ...base,
@@ -122,6 +129,12 @@ function checkRequirement(requirement, issueText, decision) {
     status = 'SATISFIED';
     explanation = `The issue explicitly references "${parsed.target}" without an identified negation.`;
   }
+
+  const evidenceText = extractEvidence(
+    issueText,
+    parsed.target,
+    status
+  );
 
   return {
     ...base,

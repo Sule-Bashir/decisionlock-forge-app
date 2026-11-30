@@ -236,3 +236,24 @@ test('singular matching evidence is included in evidenceText', () => {
   assert.equal(result.results[0].evidenceText,
     'Each product search result displays the product name.');
 });
+
+test('conflict evidence selects the contradictory sentence, not earlier matching text', () => {
+  const decision = {
+    ...approvedDecision,
+    requirements: [
+      'Each product search result must display the product name.',
+    ],
+  };
+
+  const result = analyzeApprovedDecisions(
+    [decision],
+    'Product search results must display the product name.\n' +
+    'Product search results must not display the product name.'
+  );
+
+  assert.equal(result.results[0].status, 'CONFLICT');
+  assert.equal(
+    result.results[0].evidenceText,
+    'Product search results must not display the product name.'
+  );
+});
