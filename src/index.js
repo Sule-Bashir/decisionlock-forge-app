@@ -10,6 +10,7 @@ import Resolver from '@forge/resolver';
 import api, { route } from '@forge/api';
 import { evaluateRisk } from './engine/risk-engine';
 import { analyzeApprovedDecisions } from './engine/decision-checker';
+import { hasAcceptanceCriteria } from './engine/acceptance-criteria';
 import { analyzeProjectIssues } from './engine/project-analyzer';
 
 const resolver = new Resolver();
@@ -140,8 +141,7 @@ resolver.define('analyzeIssue', async (req) => {
       ? fields.description
       : extractAdfText(fields.description).replace(/\s+/g, ' ').trim();
 
-  const hasAcceptanceCriteria =
-    /acceptance criteria|given .+ when .+ then/i.test(description);
+  const acceptanceCriteriaFound = hasAcceptanceCriteria(description);
 
   const hasSupportingEvidence =
     Boolean(description.trim()) && description.trim().length >= 80;
@@ -167,7 +167,7 @@ resolver.define('analyzeIssue', async (req) => {
   const risk = evaluateRisk({
     decisionConflict: decisionAnalysis.hasConflict,
     requirementViolation: false,
-    missingAcceptanceCriteria: !hasAcceptanceCriteria,
+    missingAcceptanceCriteria: !acceptanceCriteriaFound,
     insufficientEvidence: hasUnverifiedRequirements,
   });
 
@@ -180,7 +180,7 @@ resolver.define('analyzeIssue', async (req) => {
     labels,
     risk,
     evidence: {
-      acceptanceCriteriaFound: hasAcceptanceCriteria,
+      acceptanceCriteriaFound,
       supportingDescriptionFound: hasSupportingEvidence,
     },
     decisionAnalysis,

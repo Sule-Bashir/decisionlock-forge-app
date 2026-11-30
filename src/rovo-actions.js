@@ -2,6 +2,7 @@ import api, { route } from '@forge/api';
 import { listDecisions } from './decisions/registry';
 import { evaluateRisk } from './engine/risk-engine';
 import { analyzeApprovedDecisions } from './engine/decision-checker';
+import { hasAcceptanceCriteria } from './engine/acceptance-criteria';
 
 function extractAdfText(node) {
   if (!node) return '';
@@ -57,8 +58,7 @@ export async function analyzeIssueForRovo(payload = {}, context = {}) {
       ? fields.description
       : extractAdfText(fields.description).replace(/\s+/g, ' ').trim();
 
-  const hasAcceptanceCriteria =
-    /acceptance criteria|given .+ when .+ then/i.test(description);
+  const acceptanceCriteriaFound = hasAcceptanceCriteria(description);
 
   const hasSupportingEvidence =
     Boolean(description.trim()) && description.trim().length >= 80;
@@ -81,7 +81,7 @@ export async function analyzeIssueForRovo(payload = {}, context = {}) {
   const risk = evaluateRisk({
     decisionConflict: decisionAnalysis.hasConflict,
     requirementViolation: false,
-    missingAcceptanceCriteria: !hasAcceptanceCriteria,
+    missingAcceptanceCriteria: !acceptanceCriteriaFound,
     insufficientEvidence: decisionAnalysis.unverifiedCount > 0,
   });
 
@@ -93,7 +93,7 @@ export async function analyzeIssueForRovo(payload = {}, context = {}) {
     status: fields.status?.name || 'Unknown',
     risk,
     evidence: {
-      acceptanceCriteriaFound: hasAcceptanceCriteria,
+      acceptanceCriteriaFound,
       supportingDescriptionFound: hasSupportingEvidence,
     },
     decisionAnalysis,
