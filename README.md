@@ -172,11 +172,11 @@ DecisionLock calculates a risk score based on identified risk factors.
 
 The score is converted into a risk level and recommended action.
 
-### 7.Jira integration
+### 7. Jira integration
 
 DecisionLock runs within Atlassian Forge and analyzes Jira issues using Jira's APIs.
 
-### 8.Atlassian Rovo integration
+### 8. Atlassian Rovo integration
 
 A DecisionLock Rovo agent can request authoritative issue analysis through the registered Forge action.
 
@@ -903,13 +903,13 @@ DecisionLock is an evolving governance application.
 
 The following limitations are important:
 
-Text-based evidence:Requirement matching relies on available issue text and deterministic matching rules.
-2.No implementation verification:A satisfied requirement indicates matching textual evidence, not proof that the software behavior exists.
-3.No automatic workflow blocking: Risk recommendations do not independently prevent Jira transitions or deployments.
-4.Human oversight:High-risk and critical findings require human interpretation and review.
-5.Project-scoped decisions:Analysis depends on relevant decision records being maintained and approved.
-6.Acceptance criteria recognition:The detection engine recognizes supported structured patterns; unusual formats may require refinement.
-7.No automatic decision approval:The application does not treat an unreviewed decision as approved.
+1. **Text-based evidence:** Requirement matching relies on available issue text and deterministic matching rules.
+2. **No implementation verification:** A satisfied requirement indicates matching textual evidence, not proof that the software behavior exists.
+3. **No automatic workflow blocking:** Risk recommendations do not independently prevent Jira transitions or deployments.
+4. **Human oversight:** High-risk and critical findings require human interpretation and review.
+5. **Project-scoped decisions:** Analysis depends on relevant decision records being maintained and approved.
+6. **Acceptance criteria recognition:** The detection engine recognizes supported structured patterns; unusual formats may require refinement.
+7. **No automatic decision approval:** The application does not treat an unreviewed decision as approved.
 
 These limitations are deliberate areas for continued development rather than claims of capabilities the application does not currently provide.
 
